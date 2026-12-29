@@ -379,7 +379,12 @@ const defaultRenderer = {
   code: function (text, lang) {
     lang = defaultLanguageMap[(lang ?? '').toLowerCase()];
 
-    const param = qs.stringify(codeBlockParams.get(lang), '|', '=');
+    const codeOptions = {...codeBlockParams.get(lang)};
+    // An empty title produces "title=", which Confluence does not render.
+    if (typeof codeOptions.title !== 'string' || codeOptions.title.trim() === '') {
+      delete codeOptions.title;
+    }
+    const param = qs.stringify(codeOptions, '|', '=');
     return `{code:${param}}\n${text}\n{code}\n\n`;
   },
 };
